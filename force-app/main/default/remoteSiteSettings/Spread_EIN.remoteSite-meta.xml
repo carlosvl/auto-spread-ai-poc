@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RemoteSiteSettings xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>SPREAD Engineering Intelligence Graph host for Apex callouts to /ein.</description>
+    <disableProtocolSecurity>false</disableProtocolSecurity>
+    <isActive>true</isActive>
+    <url>https://salesforce.app.spread.ai</url>
+</RemoteSiteSettings>

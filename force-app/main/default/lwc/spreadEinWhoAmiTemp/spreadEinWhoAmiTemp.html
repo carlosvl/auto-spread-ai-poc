@@ -1,0 +1,158 @@
+<template>
+    <lightning-card title="SPREAD EIN (temporary)" icon-name="custom:custom83">
+        <div slot="actions" class="slds-button-group-row">
+            <lightning-button
+                label="Refresh whoami"
+                onclick={handleRefreshWhoAmi}
+                disabled={loading}
+            ></lightning-button>
+            <lightning-button
+                label="Load dataset error reports"
+                onclick={handleLoadErrorReports}
+                disabled={loading}
+            ></lightning-button>
+        </div>
+        <div class="slds-p-around_small">
+            <template if:true={loading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template if:true={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+
+            <div class="slds-m-bottom_medium">
+                <lightning-layout multiple-rows>
+                    <lightning-layout-item size="12" medium-device-size="8" class="slds-p-right_small">
+                        <lightning-input
+                            label="Vehicle VIN (17 chars)"
+                            value={vinValue}
+                            maxlength="17"
+                            onchange={handleVinChange}
+                            placeholder="e.g. WVWZZZ1KZ7W123456"
+                        ></lightning-input>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="12" medium-device-size="4" class="slds-align-bottom">
+                        <lightning-button
+                            label="Load vehicle"
+                            variant="brand"
+                            onclick={handleLoadVehicle}
+                            disabled={loading}
+                            class="slds-m-top_medium"
+                        ></lightning-button>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </div>
+
+            <lightning-accordion
+                allow-multiple-sections-open
+                active-section-name={activeSectionNames}
+            >
+                <lightning-accordion-section name="whoami" label="whoami">
+                    <template if:true={who}>
+                        <p><strong>Name</strong>: {who.name}</p>
+                        <p><strong>Email</strong>: {who.email}</p>
+                    </template>
+                    <template if:false={who}>
+                        <p class="slds-text-color_weak">Use Refresh whoami to load identity.</p>
+                    </template>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="vehicle" label="Vehicle by VIN">
+                    <template if:true={vehicle}>
+                        <template if:false={vehicle.found}>
+                            <p class="slds-text-color_weak">
+                                No vehicle found for this VIN in the configured dataset.
+                            </p>
+                        </template>
+                        <template if:true={vehicle.found}>
+                            <p><strong>Id</strong>: {vehicle.vehicleId}</p>
+                            <p><strong>VIN</strong>: {vehicle.vin}</p>
+                            <p><strong>Production number</strong>: {vehicle.productionNumber}</p>
+                            <p><strong>Fetched</strong>: {vehicle.fetchedAt}</p>
+                            <p><strong>Created</strong>: {vehicle.createdAt}</p>
+                            <p><strong>Updated</strong>: {vehicle.updatedAt}</p>
+                            <p><strong>Country (delivery)</strong>: {vehicle.countryAlpha2}</p>
+                            <p><strong>Plant</strong>: {vehicle.plantName}</p>
+                            <p><strong>Model series</strong>: {vehicle.modelSeries}</p>
+                            <p><strong>Variant</strong>: {vehicle.variantName}</p>
+                            <p><strong>Vehicle model configuration id</strong>: {vehicle.vehicleModelConfigurationId}</p>
+                            <p><strong>Configuration id</strong>: {vehicle.configurationId}</p>
+                            <template if:true={hasVehicleErrorRows}>
+                                <p class="slds-text-title_caps slds-m-top_small slds-m-bottom_x-small">
+                                    Error reports (on vehicle)
+                                </p>
+                                <lightning-datatable
+                                    key-field="reportId"
+                                    data={vehicle.errorReports}
+                                    columns={vehicleErrorColumns}
+                                    hide-checkbox-column
+                                >
+                                </lightning-datatable>
+                            </template>
+                        </template>
+                    </template>
+                    <template if:false={vehicle}>
+                        <p class="slds-text-color_weak">
+                            Enter VIN and click Load vehicle (uses Dataset Id from custom settings).
+                        </p>
+                    </template>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="datasetErrors" label="Dataset error reports">
+                    <template if:true={errorRows}>
+                        <lightning-datatable
+                            key-field="reportId"
+                            data={errorRows}
+                            columns={errorColumns}
+                            hide-checkbox-column
+                        >
+                        </lightning-datatable>
+                    </template>
+                    <template if:false={errorRows}>
+                        <p class="slds-text-color_weak">
+                            Click Load dataset error reports for the full list (same as earlier POC).
+                        </p>
+                    </template>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="logical" label="Logical connections (CAN-style)">
+                    <p class="slds-m-bottom_small">
+                        Requires <code>startCompRefCode</code> per SPREAD; optional end filter when supported
+                        by your EIN schema.
+                    </p>
+                    <lightning-layout multiple-rows>
+                        <lightning-layout-item size="12" medium-device-size="6" class="slds-p-bottom_small">
+                            <lightning-input
+                                label="startCompRefCode"
+                                value={startCompRefCode}
+                                onchange={handleStartRefChange}
+                            ></lightning-input>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="12" medium-device-size="6" class="slds-p-bottom_small">
+                            <lightning-input
+                                label="endCompRefCode (optional)"
+                                value={endCompRefCode}
+                                onchange={handleEndRefChange}
+                            ></lightning-input>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                    <lightning-button
+                        label="Load logical connections"
+                        onclick={handleLoadLogicalConnections}
+                        disabled={loading}
+                    ></lightning-button>
+                    <template if:true={logicalRows}>
+                        <lightning-datatable
+                            key-field="connectionId"
+                            data={logicalRows}
+                            columns={logicalColumns}
+                            hide-checkbox-column
+                            class="slds-m-top_small"
+                        >
+                        </lightning-datatable>
+                    </template>
+                </lightning-accordion-section>
+            </lightning-accordion>
+        </div>
+    </lightning-card>
+</template>
